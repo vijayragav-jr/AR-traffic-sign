@@ -3,197 +3,238 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AR Traffic Sign Learner — Indian RTO AR + Web Simulator</title>
+  <title>AR Traffic Sign Learner — Live Mobile App Demo</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <header class="hero">
-    <div class="hero-inner">
-      <div class="hero-top">
-        <span class="pill">INDIAN RTO • AR + INTERACTIVE LAB</span>
-        <span class="pill score-pill" id="heroScorePill">Quiz: 0/10 • 0 XP ⚡</span>
-      </div>
+  <div class="showcase-shell">
+    <!-- Left info sidebar on desktop -->
+    <aside class="desktop-sidebar">
+      <span class="tag">LIVE ANDROID APP DEMO</span>
       <h1>AR Traffic Sign Learner</h1>
-      <p class="hero-sub">
-        Place 3D-pole Indian RTO signs in live camera AR, practice road scenarios, architect safe intersections, and ace your driving test.
+      <p class="side-desc">
+        Interact with the full Native Android mobile experience right here in your browser—complete with live webcam AR Sign Placement, Driving Simulator, Intersection Safety Lab, 12 Indian RTO Signs, Voice Rules, and 10-Question Quiz.
       </p>
-      <div class="hero-actions">
-        <a class="btn btn-white" href="AR-Traffic-Sign-Learner.apk" download>⬇ Download Android APK (8.5 MB)</a>
-        <a class="btn btn-outline" href="https://github.com/vijayragav-jr/AR-traffic-sign" target="_blank" rel="noopener">View Source on GitHub</a>
+      <div class="side-actions">
+        <a class="dl-btn" href="AR-Traffic-Sign-Learner.apk" download>⬇ Download Android APK (8.5 MB)</a>
+        <a class="gh-btn" href="https://github.com/vijayragav-jr/AR-traffic-sign" target="_blank" rel="noopener">GitHub Repository ↗</a>
+      </div>
+      <div class="feature-list">
+        <div>📱 <strong>Mobile-First UI</strong> — Tap cards inside the phone screen</div>
+        <div>📷 <strong>Live Camera AR</strong> — Supports laptop/phone rear camera</div>
+        <div>🔊 <strong>Voice Coaching</strong> — Built-in Text-to-Speech narration</div>
+      </div>
+    </aside>
+
+    <!-- Realistic Interactive Android Smartphone Frame -->
+    <div class="phone-frame">
+      <div class="phone-notch">
+        <span class="status-time" id="statusTime">10:25</span>
+        <div class="camera-dot"></div>
+        <span class="status-icons">5G ▮▮▮ 100%</span>
+      </div>
+
+      <div class="phone-screen">
+        <!-- SCREEN 0: HOME DASHBOARD -->
+        <section id="screen-home" class="app-screen active">
+          <div class="app-hero">
+            <div class="app-hero-top">
+              <span class="app-pill">INDIAN RTO LEARNING LAB</span>
+              <span class="app-pill" id="homeScorePill">Quiz: 0/10 • 0 XP ⚡</span>
+            </div>
+            <h2>AR Traffic Sign Learner</h2>
+            <p>Place signs in live camera AR, learn Indian RTO rules &amp; ace your driving test.</p>
+          </div>
+
+          <div class="app-body">
+            <div class="tip-box">
+              <div class="tip-title">DAILY TRAFFIC SAFETY TIP</div>
+              <div class="tip-msg" id="dailyTip"></div>
+            </div>
+
+            <div class="section-label">Choose a Learning Mode</div>
+
+            <button class="m-card ocean" data-open="arPlacer">
+              <div class="m-icon">🧊</div>
+              <div class="m-content">
+                <span class="m-badge">LIVE CAMERA AR</span>
+                <h3>AR Sign Placer</h3>
+                <p>Tap to spawn 3D-pole signs, drag, resize &amp; tilt.</p>
+              </div>
+            </button>
+
+            <button class="m-card teal" data-open="simulator">
+              <div class="m-icon">🚗</div>
+              <div class="m-content">
+                <span class="m-badge">SIMULATOR</span>
+                <h3>AR Driving Simulator</h3>
+                <p>Drive down a live AR lane &amp; react to RTO signs.</p>
+              </div>
+            </button>
+
+            <button class="m-card violet" data-open="intersection">
+              <div class="m-icon">🛣️</div>
+              <div class="m-content">
+                <span class="m-badge">SANDBOX AR</span>
+                <h3>Intersection Safety Lab</h3>
+                <p>Design a 4-way junction &amp; run safety inspection.</p>
+              </div>
+            </button>
+
+            <button class="m-card emerald" data-open="encyclopedia">
+              <div class="m-icon">📘</div>
+              <div class="m-content">
+                <span class="m-badge">12 INDIAN RTO SIGNS</span>
+                <h3>RTO Sign Encyclopedia</h3>
+                <p>Search, filter &amp; listen to official MV Act rules.</p>
+              </div>
+            </button>
+
+            <button class="m-card amber" data-open="quiz">
+              <div class="m-icon">🏆</div>
+              <div class="m-content">
+                <span class="m-badge" id="homeStreakBadge">10 QUESTIONS • BEST STREAK: 0 🔥</span>
+                <h3>Interactive Traffic Quiz</h3>
+                <p>Visual quiz with streaks &amp; trophy score screen.</p>
+              </div>
+            </button>
+
+            <a class="mobile-apk-link" href="AR-Traffic-Sign-Learner.apk" download>⬇ Download Native Android APK</a>
+          </div>
+        </section>
+
+        <!-- SCREEN 1: AR SIGN PLACER -->
+        <section id="screen-arPlacer" class="app-screen">
+          <div class="topbar blue-bar">
+            <button class="back-btn" data-back>←</button>
+            <span class="topbar-title">AR Sign Placer</span>
+            <button class="top-action" id="btnStartCamAr">📷 Cam</button>
+            <button class="top-action danger" id="btnClearAr">Clear</button>
+          </div>
+          <div class="ar-viewport">
+            <video id="arVideo" autoplay playsinline muted></video>
+            <canvas id="arCanvas"></canvas>
+            <div class="mini-controls" id="arControls" hidden>
+              <button id="arZoomOut">−</button>
+              <button id="arZoomIn">+</button>
+              <input type="range" id="arTiltSlider" min="-55" max="55" value="0" />
+              <button class="speak-btn" id="arSpeakBtn">🔊</button>
+            </div>
+            <div class="floating-hud" id="arInfoCard" hidden>
+              <div class="hud-head">
+                <span class="cat-pill" id="arInfoBadge"></span>
+                <strong id="arInfoTitle"></strong>
+              </div>
+              <p id="arInfoRule"></p>
+              <p class="hud-fine" id="arInfoFine"></p>
+            </div>
+          </div>
+          <div class="sign-carousel" id="arCarousel"></div>
+        </section>
+
+        <!-- SCREEN 2: AR DRIVING SIMULATOR -->
+        <section id="screen-simulator" class="app-screen">
+          <div class="topbar teal-bar">
+            <button class="back-btn" data-back>←</button>
+            <span class="topbar-title">AR Driving Simulator</span>
+            <span class="xp-tag" id="simXpPill">0 XP ⚡</span>
+          </div>
+          <div class="ar-viewport">
+            <canvas id="simCanvas"></canvas>
+            <div class="sim-top-banner">
+              <strong id="simTitle">Scenario 1 / 6</strong>
+              <span class="sim-sub">Tap the safe action before passing the sign!</span>
+            </div>
+            <div class="floating-hud" id="simFeedbackCard" hidden>
+              <strong id="simFeedbackStatus"></strong>
+              <p id="simFeedbackText"></p>
+              <button class="next-btn" id="btnNextSim">Next Scenario →</button>
+            </div>
+          </div>
+          <div class="pedals">
+            <button class="p-btn red" data-action="BRAKE">Full Brake</button>
+            <button class="p-btn amber" data-action="SLOW">Slow Down</button>
+            <button class="p-btn blue" data-action="HORN">Horn</button>
+            <button class="p-btn slate" data-action="LEFT">← Left</button>
+            <button class="p-btn slate" data-action="RIGHT">Right →</button>
+            <button class="p-btn green" data-action="MAINTAIN">Maintain</button>
+          </div>
+        </section>
+
+        <!-- SCREEN 3: AR INTERSECTION LAB -->
+        <section id="screen-intersection" class="app-screen">
+          <div class="topbar violet-bar">
+            <button class="back-btn" data-back>←</button>
+            <span class="topbar-title">Intersection Safety Lab</span>
+            <button class="top-action danger" id="btnClearJunction">Clear</button>
+          </div>
+          <div class="ar-viewport">
+            <canvas id="junctionCanvas"></canvas>
+            <div class="floating-hud" id="junctionReportCard" hidden>
+              <strong id="junctionReportTitle"></strong>
+              <p id="junctionReportText"></p>
+            </div>
+          </div>
+          <div class="bottom-panel">
+            <div class="palette-row" id="junctionPalette"></div>
+            <button class="inspect-btn" id="btnRunInspect">▶ Run Safety Inspection</button>
+          </div>
+        </section>
+
+        <!-- SCREEN 4: ENCYCLOPEDIA -->
+        <section id="screen-encyclopedia" class="app-screen">
+          <div class="topbar emerald-bar">
+            <button class="back-btn" data-back>←</button>
+            <span class="topbar-title">RTO Sign Encyclopedia</span>
+          </div>
+          <div class="catalog-wrap">
+            <input type="search" id="catalogSearch" class="m-search" placeholder="Search Stop, Speed Limit, Hospital..." />
+            <div class="chip-row" id="catalogFilters">
+              <button class="m-chip active" data-cat="ALL">All (12)</button>
+              <button class="m-chip" data-cat="MANDATORY">Mandatory</button>
+              <button class="m-chip" data-cat="CAUTIONARY">Cautionary</button>
+              <button class="m-chip" data-cat="INFORMATORY">Informatory</button>
+            </div>
+            <div class="catalog-list" id="catalogGrid"></div>
+          </div>
+        </section>
+
+        <!-- SCREEN 5: QUIZ -->
+        <section id="screen-quiz" class="app-screen">
+          <div class="topbar amber-bar">
+            <button class="back-btn" data-back>←</button>
+            <span class="topbar-title">Interactive Traffic Quiz</span>
+            <span class="xp-tag" id="quizStreakPill">0 🔥</span>
+          </div>
+          <div class="quiz-wrap" id="quizPlayArea">
+            <div class="quiz-meta">
+              <strong id="quizCounter">Question 1 / 10</strong>
+            </div>
+            <div class="q-progress"><div class="q-progress-fill" id="quizProgressFill"></div></div>
+            <div class="q-sign-box">
+              <canvas id="quizSignCanvas" width="130" height="130"></canvas>
+              <p>Which Indian RTO traffic sign is this?</p>
+            </div>
+            <div class="q-opts" id="quizOptions"></div>
+            <p class="q-fb" id="quizFeedback"></p>
+            <button class="next-btn full" id="btnQuizNext" hidden>Next Question →</button>
+          </div>
+          <div class="quiz-done-box" id="quizDoneArea" hidden>
+            <div class="big-trophy">🏆</div>
+            <h3 id="quizFinalTitle">Quiz Complete!</h3>
+            <p class="big-score" id="quizFinalScore"></p>
+            <p class="muted-sm" id="quizFinalStreak"></p>
+            <button class="next-btn full" id="btnQuizRestart">Play Again</button>
+          </div>
+        </section>
+      </div>
+
+      <!-- Android Gesture Pill -->
+      <div class="phone-home-bar" data-back title="Home">
+        <div class="gesture-pill"></div>
       </div>
     </div>
-  </header>
-
-  <main class="container">
-    <!-- Daily Tip -->
-    <section class="tip-card">
-      <div class="tip-label">DAILY TRAFFIC SAFETY TIP</div>
-      <div class="tip-text" id="dailyTip"></div>
-    </section>
-
-    <!-- Mode Switcher Tabs -->
-    <nav class="mode-grid" aria-label="Learning Modes">
-      <button class="mode-card ocean active" data-tab="arPlacer">
-        <span class="badge">LIVE CAMERA AR</span>
-        <h3>AR Sign Placer</h3>
-        <p>Tap to spawn 3D-pole signs, drag, resize, 3D tilt &amp; listen.</p>
-      </button>
-      <button class="mode-card teal" data-tab="simulator">
-        <span class="badge">SIMULATOR</span>
-        <h3>AR Driving Simulator</h3>
-        <p>React to upcoming RTO signs &amp; earn XP coaching.</p>
-      </button>
-      <button class="mode-card violet" data-tab="intersection">
-        <span class="badge">SANDBOX AR</span>
-        <h3>Intersection Safety Lab</h3>
-        <p>Design a 4-way junction &amp; run live safety inspection.</p>
-      </button>
-      <button class="mode-card emerald" data-tab="encyclopedia">
-        <span class="badge">12 RTO SIGNS</span>
-        <h3>Sign Encyclopedia</h3>
-        <p>Search, filter &amp; hear official MV Act rules &amp; fines.</p>
-      </button>
-      <button class="mode-card amber" data-tab="quiz">
-        <span class="badge">10 QUESTIONS</span>
-        <h3>Interactive Quiz</h3>
-        <p>Visual traffic sign quiz with streaks &amp; trophy score.</p>
-      </button>
-    </nav>
-
-    <!-- MODULE 1: AR SIGN PLACER -->
-    <section id="tab-arPlacer" class="panel active">
-      <div class="panel-header">
-        <div>
-          <h2>Live Camera AR Sign Placer</h2>
-          <p class="muted">Tap anywhere on the viewport to spawn the selected sign. Drag to move, use +/- or Tilt 3D.</p>
-        </div>
-        <div class="btn-row">
-          <button class="btn btn-primary" id="btnStartCamAr">Enable Camera</button>
-          <button class="btn btn-danger" id="btnClearAr">Clear</button>
-        </div>
-      </div>
-
-      <div class="ar-stage" id="arStage">
-        <video id="arVideo" autoplay playsinline muted></video>
-        <canvas id="arCanvas"></canvas>
-        <div class="ar-controls" id="arControls" hidden>
-          <button class="ctrl-btn" id="arZoomOut">−</button>
-          <button class="ctrl-btn" id="arZoomIn">+</button>
-          <label class="tilt-label">3D Tilt
-            <input type="range" id="arTiltSlider" min="-55" max="55" value="0" />
-          </label>
-          <button class="ctrl-btn speak" id="arSpeakBtn">🔊 Listen</button>
-        </div>
-        <div class="hud-card" id="arInfoCard" hidden>
-          <div class="hud-top">
-            <span class="cat-badge" id="arInfoBadge"></span>
-            <strong id="arInfoTitle"></strong>
-          </div>
-          <p id="arInfoRule"></p>
-          <p class="fine" id="arInfoFine"></p>
-        </div>
-      </div>
-
-      <div class="carousel" id="arCarousel"></div>
-    </section>
-
-    <!-- MODULE 2: AR DRIVING SIMULATOR -->
-    <section id="tab-simulator" class="panel">
-      <div class="panel-header">
-        <div>
-          <h2 id="simTitle">AR Road-Scenario Driving Simulator</h2>
-          <p class="muted" id="simSubtitle">Choose the safe driving action before your car passes the RTO sign!</p>
-        </div>
-        <span class="xp-pill" id="simXpPill">XP: 0 ⚡</span>
-      </div>
-
-      <div class="sim-stage">
-        <canvas id="simCanvas"></canvas>
-        <div class="hud-card" id="simFeedbackCard" hidden>
-          <strong id="simFeedbackStatus"></strong>
-          <p id="simFeedbackText"></p>
-          <button class="btn btn-primary" id="btnNextSim">Next Scenario →</button>
-        </div>
-      </div>
-
-      <div class="pedal-grid">
-        <button class="pedal red" data-action="BRAKE">Full Brake</button>
-        <button class="pedal amber" data-action="SLOW">Slow Down</button>
-        <button class="pedal blue" data-action="HORN">Sound Horn</button>
-        <button class="pedal slate" data-action="LEFT">← Left</button>
-        <button class="pedal slate" data-action="RIGHT">Right →</button>
-        <button class="pedal green" data-action="MAINTAIN">Maintain Speed</button>
-      </div>
-    </section>
-
-    <!-- MODULE 3: AR INTERSECTION ARCHITECT -->
-    <section id="tab-intersection" class="panel">
-      <div class="panel-header">
-        <div>
-          <h2>AR Intersection Architect &amp; Safety Lab</h2>
-          <p class="muted">Pick a sign or road marking below, tap the 4-way junction to place, drag to move, then run inspection.</p>
-        </div>
-        <div class="btn-row">
-          <button class="btn btn-emerald" id="btnRunInspect">▶ Run Safety Inspection</button>
-          <button class="btn btn-danger" id="btnClearJunction">Clear</button>
-        </div>
-      </div>
-
-      <div class="palette" id="junctionPalette"></div>
-
-      <div class="sim-stage">
-        <canvas id="junctionCanvas"></canvas>
-        <div class="hud-card" id="junctionReportCard" hidden>
-          <strong id="junctionReportTitle"></strong>
-          <p id="junctionReportText"></p>
-        </div>
-      </div>
-    </section>
-
-    <!-- MODULE 4: ENCYCLOPEDIA -->
-    <section id="tab-encyclopedia" class="panel">
-      <div class="panel-header">
-        <h2>RTO Traffic Sign Encyclopedia (12 Signs)</h2>
-        <input type="search" id="catalogSearch" class="search-input" placeholder="Search Stop, Speed Limit, Hospital..." />
-      </div>
-      <div class="filter-chips" id="catalogFilters">
-        <button class="chip active" data-cat="ALL">All (12)</button>
-        <button class="chip" data-cat="MANDATORY">Mandatory</button>
-        <button class="chip" data-cat="CAUTIONARY">Cautionary</button>
-        <button class="chip" data-cat="INFORMATORY">Informatory</button>
-      </div>
-      <div class="catalog-grid" id="catalogGrid"></div>
-    </section>
-
-    <!-- MODULE 5: QUIZ -->
-    <section id="tab-quiz" class="panel">
-      <div id="quizPlayArea">
-        <div class="panel-header">
-          <strong id="quizCounter">Question 1 / 10</strong>
-          <span class="xp-pill" id="quizStreakPill">Streak: 0 🔥</span>
-        </div>
-        <div class="progress-track"><div class="progress-fill" id="quizProgressFill"></div></div>
-        <div class="quiz-card">
-          <canvas id="quizSignCanvas" width="180" height="180"></canvas>
-          <h3>Which Indian RTO traffic sign is this?</h3>
-          <div class="quiz-options" id="quizOptions"></div>
-          <p class="quiz-feedback" id="quizFeedback"></p>
-          <button class="btn btn-primary" id="btnQuizNext" hidden>Next Question →</button>
-        </div>
-      </div>
-      <div id="quizDoneArea" class="quiz-done" hidden>
-        <div class="trophy">🏆</div>
-        <h2 id="quizFinalTitle">Quiz Complete!</h2>
-        <p class="final-score" id="quizFinalScore"></p>
-        <p class="muted" id="quizFinalStreak"></p>
-        <button class="btn btn-primary" id="btnQuizRestart">Play Again</button>
-      </div>
-    </section>
-  </main>
-
-  <footer class="footer">
-    AR Traffic Sign Learner • Pure Native Android (Java) &amp; HTML5 Canvas Web App • Built by vijayragav-jr
-  </footer>
+  </div>
 
   <script src="app.js"></script>
 </body>

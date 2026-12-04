@@ -20,12 +20,27 @@ const SIGNS = [
 ];
 
 let bestQuiz = Number(localStorage.getItem('ar_best_quiz') || 0);
+let bestStreak = Number(localStorage.getItem('ar_best_streak') || 0);
 let simXp = Number(localStorage.getItem('ar_sim_xp') || 0);
 
 function updateHeaderStats() {
-  document.getElementById('heroScorePill').textContent = `Quiz: ${bestQuiz}/10 • ${simXp} XP ⚡`;
-  document.getElementById('simXpPill').textContent = `XP: ${simXp} ⚡`;
+  const hp = document.getElementById('homeScorePill');
+  if (hp) hp.textContent = `Quiz: ${bestQuiz}/10 • ${simXp} XP ⚡`;
+  const sp = document.getElementById('simXpPill');
+  if (sp) sp.textContent = `${simXp} XP ⚡`;
+  const sb = document.getElementById('homeStreakBadge');
+  if (sb) sb.textContent = `10 QUESTIONS • BEST STREAK: ${bestStreak} 🔥`;
 }
+
+function updateClock() {
+  const el = document.getElementById('statusTime');
+  if (el) {
+    const d = new Date();
+    el.textContent = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  }
+}
+updateClock();
+setInterval(updateClock, 30000);
 
 function speak(text) {
   try {
@@ -140,14 +155,18 @@ const TIPS = [
 ];
 document.getElementById('dailyTip').textContent = TIPS[new Date().getDate() % TIPS.length];
 
-document.querySelectorAll('.mode-card').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('.mode-card').forEach(b => b.classList.remove('active'));
-    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-    btn.classList.add('active');
-    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
-    resizeAllCanvases();
-  });
+function openScreen(name) {
+  document.querySelectorAll('.app-screen').forEach(s => s.classList.remove('active'));
+  const target = document.getElementById('screen-' + name);
+  if (target) target.classList.add('active');
+  setTimeout(resizeAllCanvases, 30);
+}
+
+document.querySelectorAll('[data-open]').forEach(btn => {
+  btn.addEventListener('click', () => openScreen(btn.dataset.open));
+});
+document.querySelectorAll('[data-back]').forEach(btn => {
+  btn.addEventListener('click', () => openScreen('home'));
 });
 
 // ==================== MODULE 1: LIVE CAMERA AR SIGN PLACER ====================
@@ -290,7 +309,7 @@ function loadSimScenario() {
   document.getElementById('simFeedbackCard').hidden = true;
 }
 
-document.querySelectorAll('.pedal').forEach(btn => {
+document.querySelectorAll('.p-btn').forEach(btn => {
   btn.onclick = () => {
     if (simAnswered) return;
     simAnswered = true;
@@ -522,9 +541,9 @@ function renderCatalog() {
     });
 }
 document.getElementById('catalogSearch').oninput = renderCatalog;
-document.querySelectorAll('#catalogFilters .chip').forEach(ch => {
+document.querySelectorAll('#catalogFilters .m-chip').forEach(ch => {
   ch.onclick = () => {
-    document.querySelectorAll('#catalogFilters .chip').forEach(x => x.classList.remove('active'));
+    document.querySelectorAll('#catalogFilters .m-chip').forEach(x => x.classList.remove('active'));
     ch.classList.add('active');
     activeCat = ch.dataset.cat;
     renderCatalog();
@@ -549,7 +568,7 @@ function showQuizQuestion() {
   const qc = document.getElementById('quizSignCanvas');
   const ctx = qc.getContext('2d');
   ctx.clearRect(0, 0, qc.width, qc.height);
-  drawTrafficSign(ctx, target, 90, 90, 150, false);
+  drawTrafficSign(ctx, target, qc.width / 2, qc.height / 2, qc.width * 0.85, false);
 
   const opts = [target, ...SIGNS.filter(s => s.id !== target.id).sort(() => Math.random() - 0.5).slice(0, 3)]
     .sort(() => Math.random() - 0.5);
@@ -587,7 +606,9 @@ document.getElementById('btnQuizNext').onclick = () => {
   qIdx++;
   if (qIdx >= 10) {
     bestQuiz = Math.max(bestQuiz, qScore);
+    bestStreak = Math.max(bestStreak, qMaxStreak);
     localStorage.setItem('ar_best_quiz', bestQuiz);
+    localStorage.setItem('ar_best_streak', bestStreak);
     updateHeaderStats();
     const pct = qScore * 10;
     document.getElementById('quizFinalTitle').textContent = pct >= 80 ? 'Road Safety Champion!' : 'Great Effort!';
